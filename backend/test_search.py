@@ -2,7 +2,7 @@ import unittest
 
 from fastapi.testclient import TestClient
 
-from main import app
+from main import app, suggest_reply
 
 
 class SearchTests(unittest.TestCase):
@@ -31,3 +31,26 @@ class SearchTests(unittest.TestCase):
 
     def test_no_results(self):
         self.assertEqual(self.search("lunar observatory"), [])
+
+    def test_grounded_draft(self):
+        post, = self.search("tiny garden")
+        suggestion = post["suggestion"]
+        self.assertEqual(suggestion["status"], "Pending review")
+        self.assertIn("tiny garden", post["text"])
+        self.assertIn("tiny garden", suggestion["draft"])
+
+    def test_sensitive_result(self):
+        post, = self.search("#bereavement")
+        self.assertEqual(post["suggestion"]["status"], "Do not contact")
+        self.assertIsNone(post["suggestion"]["draft"])
+        self.assertIn("bereavement", post["suggestion"]["reason"])
+
+    def test_sensitive_detail_takes_priority_over_topic(self):
+        assessment = suggest_reply("Closing the pottery studio after a bereavement.")
+        self.assertEqual(assessment.status, "Do not contact")
+        self.assertIsNone(assessment.draft)
+
+    def test_insufficient_context(self):
+        post, = self.search("#update")
+        self.assertEqual(post["suggestion"]["status"], "Needs manual review")
+        self.assertIsNone(post["suggestion"]["draft"])

@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ReviewCard, type Post, type Review } from './ReviewCard'
 import './style.css'
 
-type Post = { id: string; source: string; text: string; matched_terms: string[] }
 type Outcome =
   | { kind: 'idle' | 'loading' | 'invalid' | 'error' }
   | { kind: 'ready'; query: string; posts: Post[] }
@@ -10,6 +10,7 @@ type Outcome =
 function App() {
   const [query, setQuery] = useState('')
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' })
+  const [reviews, setReviews] = useState<Record<string, Review>>({})
   const field = useRef<HTMLInputElement>(null)
   const busy = outcome.kind === 'loading'
 
@@ -56,6 +57,7 @@ function App() {
         )}</div>
       </form>
       <section aria-labelledby="results"><h2 id="results">Search results</h2>
+        <p>Approval does not send anything. Edits and review decisions reset on refresh.</p>
         <div role="status">
           {outcome.kind === 'idle' && 'Enter a search to explore the sample posts.'}
           {busy && 'Searching sample posts…'}
@@ -65,9 +67,8 @@ function App() {
             : `No matches for “${outcome.query}”. Try another term.`)}
         </div>
         {outcome.kind === 'ready' && outcome.posts.map(post =>
-          <article key={post.id}><h3>{post.source}</h3><p>{post.text}</p>
-            <div className="terms">Matched terms {post.matched_terms.map(term => <span key={term}>{term}</span>)}</div>
-          </article>
+          <ReviewCard key={post.id} post={post} review={reviews[post.id]}
+            onChange={review => setReviews(previous => ({ ...previous, [post.id]: review }))} />
         )}
       </section>
     </main>

@@ -32,4 +32,13 @@ h2 { font-size: 2rem; margin: 0 0 .7rem; }
 article { margin-top: .9rem; }
 h3 { margin: 0; font-size: .95rem; color: #33634a; }
 article p { margin: .6rem 0 1rem; font-size: 1.08rem; }
+.review-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.review-card textarea {
+  display: block; width: 100%; resize: vertical; margin: .55rem 0;
+  font: inherit; padding: .6rem; color: inherit; border: 1px solid #72897c; border-radius: .45rem;
+}
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.actions button { border: 1px solid #72897c; border-radius: .4rem; background: white; color: inherit; padding: .35rem .7rem; }
+.actions button:disabled { cursor: default; }
+@media (max-width: 40rem) { .review-card { grid-template-columns: 1fr; } }
 @media (max-width: 32rem) { .controls { align-items: stretch; flex-direction: column; } }
