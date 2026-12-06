@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+:root { color: #183a32; background: #f6f7f1; font: 1rem/1.55 "Segoe UI", sans-serif; }
+body { margin: 0; }
+header { background: #173e34; color: white; }
+.bar, main { width: min(48rem, calc(100% - 2.5rem)); margin: auto; }
+.bar, .brand, .controls, .examples, .terms { display: flex; align-items: center; gap: .65rem; }
+.bar { justify-content: space-between; min-height: 4.5rem; }
+.brand { font-size: 1.15rem; letter-spacing: .1em; font-weight: 700; }
+.mark { color: #d8eb9c; font-size: 2.5rem; line-height: 1; }
+.mode { background: #dfedbc; color: #244234; border-radius: 2rem; padding: .3rem .85rem; font-weight: 650; }
+main { padding: clamp(2.5rem, 7vw, 5rem) 0; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.13; font-weight: 500; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.1rem); letter-spacing: -.045em; margin: 0; }
+.intro { color: #475d52; max-width: 40rem; font-size: 1.13rem; margin: 1rem 0 2rem; }
+form, article { background: #fff; border: 1px solid #c7d2c5; padding: clamp(1rem, 4vw, 1.8rem); border-radius: .85rem; }
+label, h3 { font-weight: 650; }
+#hint { margin: .12rem 0 .85rem; color: #526458; }
+input, button { font: inherit; }
+input { min-width: 0; flex: 1; padding: .7rem .9rem; border: 1px solid #72897c; border-radius: .45rem; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .7; }
+.submit { border: 0; border-radius: .45rem; padding: .77rem 1.4rem; background: #19533e; color: white; font-weight: 650; }
+.examples, .terms { flex-wrap: wrap; font-size: .88rem; }
+.examples { margin-top: 1rem; }
+.examples button, .terms span { background: #edf3e8; color: #254f3c; border-radius: 2rem; padding: .24rem .7rem; border: 1px solid #c7d5c4; }
+button:hover:enabled { filter: brightness(.94); }
+:focus-visible { outline: 3px solid #98611c; outline-offset: 3px; }
+#validation { color: #923720; }
+section { margin-top: 2.5rem; }
+h2 { font-size: 2rem; margin: 0 0 .7rem; }
+[role=status] { color: #506458; overflow-wrap: anywhere; }
+article { margin-top: .9rem; }
+h3 { margin: 0; font-size: .95rem; color: #33634a; }
+article p { margin: .6rem 0 1rem; font-size: 1.08rem; }
+@media (max-width: 32rem) { .controls { align-items: stretch; flex-direction: column; } }
