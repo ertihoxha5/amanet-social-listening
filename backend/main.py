@@ -2,7 +2,8 @@
 import re
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
+from mastodon import fetch_hashtag
 from pydantic import BaseModel
 
 app = FastAPI(title="AMANET Demo Search")
@@ -24,20 +25,26 @@ class Suggestion(BaseModel):
     reason: str | None = None
 
 
-def suggest_reply(text: str) -> Suggestion:
+def suggest_reply(text: str, *, live: bool = False) -> Suggestion:
     folded = text.casefold()
     if "bereavement" in folded:
         return Suggestion(status="Do not contact", reason="The post mentions bereavement.")
 
-    replies = {
-        "tiny garden": "For a tiny garden, a pot of herbs could be a good start. How much sun does the space get?",
-        "first market stall": "For a first market stall, a clear price list can help people browse. What are you planning to bring?",
-        "pottery studio": "What would you like to make first in your pottery studio?",
-        "coffee meetup": "What would you like people to take away from the coffee meetup?",
-        "wobbly bookshelf": "Does the whole bookshelf rock, or does one shelf shift? That detail could help narrow down the cause.",
-    }
-    for detail, draft in replies.items():
-        if detail in folded:
+    # Demo topic, stronger live context, and the shared reply.
+    rules = (
+        ("tiny garden", "what would you plant in a tiny garden",
+         "For a tiny garden, a pot of herbs could be a good start. How much sun does the space get?"),
+        ("first market stall", "tips for a first market stall",
+         "For a first market stall, a clear price list can help people browse. What are you planning to bring?"),
+        ("pottery studio", "our first home into a pottery studio",
+         "What would you like to make first in your pottery studio?"),
+        ("coffee meetup", "planning a coffee meetup",
+         "What would you like people to take away from the coffee meetup?"),
+        ("wobbly bookshelf", "repair a wobbly bookshelf",
+         "Does the whole bookshelf rock, or does one shelf shift? That detail could help narrow down the cause."),
+    )
+    for topic, context, draft in rules:
+        if (context if live else topic) in folded:
             return Suggestion(status="Pending review", draft=draft)
     return Suggestion(status="Needs manual review", reason="No supported detail for a suggested reply.")
 
@@ -64,4 +71,27 @@ def search(q: str = "") -> list[SearchResult]:
         if matches:
             results.append(SearchResult(id=post_id, source=source, text=text, matched_terms=matches,
                                         suggestion=suggest_reply(text)))
+    return results
+
+
+class LiveResult(SearchResult):
+    url: str
+    timestamp: str | None
+
+
+@app.get("/api/live/search")
+def live_search(response: Response, q: str = "") -> list[LiveResult]:
+    response.headers["Cache-Control"] = "no-store"
+    tag = q.strip()
+    results = []
+    for post in fetch_hashtag(tag):
+        suggestion = suggest_reply(post.text, live=True)
+        if post.warned:
+            suggestion = Suggestion(status="Do not contact", reason="This post has a sensitive flag or content warning.")
+        elif len(post.text) > 500 and suggestion.status == "Pending review":
+            suggestion = Suggestion(status="Needs manual review", reason="Read the full post before drafting.")
+        excerpt = post.text if len(post.text) <= 500 else post.text[:499] + "…"
+        results.append(LiveResult(id=post.id, text=excerpt, source="Mastodon · mastodon.social",
+                                  url=post.url, timestamp=post.timestamp, matched_terms=[tag],
+                                  suggestion=suggestion))
     return results

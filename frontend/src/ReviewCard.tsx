@@ -10,6 +10,8 @@ export type Post = {
   text: string
   matched_terms: string[]
   suggestion: Suggestion
+  url?: string
+  timestamp?: string | null
 }
 
 export type Review = {
@@ -30,6 +32,8 @@ export function ReviewCard({ post, review, onChange }: Props) {
     <div>
       <h3>{post.source}</h3>
       <p>{post.text}</p>
+      {post.url && <p><a href={post.url} target="_blank" rel="noopener noreferrer">Original post</a>
+        {post.timestamp && <> · <time dateTime={post.timestamp}>{new Date(post.timestamp).toLocaleString()}</time></>}</p>}
       <div className="terms">Matched terms {post.matched_terms.map(term => <span key={term}>{term}</span>)}</div>
     </div>
     {suggestion.status === 'Do not contact'
